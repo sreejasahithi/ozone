@@ -42,7 +42,7 @@ Delete existing bucket
 Delete non-existent bucket
     [tags]    no-bucket-type
     ${randStr} =   Generate Ozone String
-    ${result} =    Execute AWSS3APICli and checkrc    delete-bucket --bucket nosuchbucket-${randStr}    255
+    ${result} =    Execute AWSS3APICli and checkrc    delete-bucket --bucket nosuchbucket-${randStr}    254
                    Should contain                     ${result}                              NoSuchBucket
 
 Delete bucket with incomplete multipart uploads
@@ -53,7 +53,7 @@ Delete bucket with incomplete multipart uploads
     ${uploadID} =              Initiate MPU    ${bucket}    incomplete-multipartkey
 
     # bucket deletion should fail since there is still incomplete multipart upload
-    ${delete_fail_result} =    Execute AWSS3APICli and checkrc    delete-bucket --bucket ${bucket}    255
+    ${delete_fail_result} =    Execute AWSS3APICli and checkrc    delete-bucket --bucket ${bucket}    254
                                Should contain                     ${delete_fail_result}               BucketNotEmpty
 
     # after aborting the multipart upload, the bucket deletion should succeed

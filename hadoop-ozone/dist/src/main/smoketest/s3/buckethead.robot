@@ -34,12 +34,12 @@ Head Bucket
 Head Bucket not existent
     [tags]    no-bucket-type
     ${randStr} =        Generate Ozone String
-    ${result} =         Execute AWSS3APICli and checkrc      head-bucket --bucket ozonenosuchbucketqqweqwe-${randStr}  255
+    ${result} =         Execute AWSS3APICli and checkrc      head-bucket --bucket ozonenosuchbucketqqweqwe-${randStr}  254
                         Should contain          ${result}    404
                         Should contain          ${result}    Not Found
 
 Check bucket ownership verification
-    ${result} =  Execute AWSS3APICli and checkrc              head-bucket --bucket ${BUCKET} --expected-bucket-owner wrong-owner  255
+    ${result} =  Execute AWSS3APICli and checkrc              head-bucket --bucket ${BUCKET} --expected-bucket-owner wrong-owner  254
                  Should contain                               ${result}  403
 
     ${correct_owner} =    Get bucket owner                    ${BUCKET}

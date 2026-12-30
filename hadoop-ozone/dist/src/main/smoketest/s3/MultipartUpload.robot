@@ -121,7 +121,7 @@ Test Multipart Upload Complete
     ${eTag2} =          Upload MPU part    ${BUCKET}    ${PREFIX}/multipartKey1    ${uploadID}    2    /tmp/part2
 
 #complete multipart upload without any parts
-    ${result} =         Execute AWSS3APICli and checkrc    complete-multipart-upload --upload-id ${uploadID} --bucket ${BUCKET} --key ${PREFIX}/multipartKey1    255
+    ${result} =         Execute AWSS3APICli and checkrc    complete-multipart-upload --upload-id ${uploadID} --bucket ${BUCKET} --key ${PREFIX}/multipartKey1    254
                         Should contain    ${result}    MalformedXML
 
 #complete multipart upload
@@ -171,14 +171,14 @@ Test Multipart Upload Complete
 
 Test Multipart Upload with user defined metadata size larger than 2 KB
     ${custom_metadata_value} =  Generate Random String   3000
-    ${result} =    Initiate MPU    ${BUCKET}    ${PREFIX}/mpuWithLargeMetadata    255     --metadata="custom-key1=${custom_metadata_value}"
+    ${result} =    Initiate MPU    ${BUCKET}    ${PREFIX}/mpuWithLargeMetadata    254     --metadata="custom-key1=${custom_metadata_value}"
                                 Should contain                        ${result}   MetadataTooLarge
                                 Should not contain                    ${result}   custom-key1: ${custom_metadata_value}
 
 Test Multipart Upload Complete Entity too small
     ${uploadID} =       Initiate MPU    ${BUCKET}    ${PREFIX}/multipartKey2
     ${parts} =          Upload MPU parts    ${BUCKET}    ${PREFIX}/multipartKey2    ${uploadID}    /tmp/10kb    /tmp/10kb
-    ${result} =         Complete MPU    ${BUCKET}    ${PREFIX}/multipartKey2    ${uploadID}    ${parts}    255
+    ${result} =         Complete MPU    ${BUCKET}    ${PREFIX}/multipartKey2    ${uploadID}    ${parts}    254
                         Should contain          ${result}    EntityTooSmall
 
 
@@ -186,9 +186,9 @@ Test Multipart Upload Complete Invalid part errors and complete mpu with few par
     ${uploadID} =       Initiate MPU    ${BUCKET}    ${PREFIX}/multipartKey3
 
 #complete multipart upload when no parts uploaded
-    ${result} =         Complete MPU    ${BUCKET}    ${PREFIX}/multipartKey3    ${uploadID}    {ETag=etag1,PartNumber=1},{ETag=etag2,PartNumber=2}    255
+    ${result} =         Complete MPU    ${BUCKET}    ${PREFIX}/multipartKey3    ${uploadID}    {ETag=etag1,PartNumber=1},{ETag=etag2,PartNumber=2}    254
                         Should contain          ${result}    InvalidPart
-    ${result} =         Complete MPU    ${BUCKET}    ${PREFIX}/multipartKey3    ${uploadID}    {ETag=etag1,PartNumber=2},{ETag=etag2,PartNumber=1}    255
+    ${result} =         Complete MPU    ${BUCKET}    ${PREFIX}/multipartKey3    ${uploadID}    {ETag=etag1,PartNumber=2},{ETag=etag2,PartNumber=1}    254
                         Should contain          ${result}    InvalidPart
 #upload parts
     ${eTag1} =          Upload MPU part    ${BUCKET}    ${PREFIX}/multipartKey3    ${uploadID}    1    /tmp/part1
@@ -196,11 +196,11 @@ Test Multipart Upload Complete Invalid part errors and complete mpu with few par
     ${eTag3} =          Upload MPU part    ${BUCKET}    ${PREFIX}/multipartKey3    ${uploadID}    3    /tmp/part2
 
 #complete multipart upload
-    ${result} =         Complete MPU    ${BUCKET}    ${PREFIX}/multipartKey3    ${uploadID}   {ETag=etag1,PartNumber=1},{ETag=etag2,PartNumber=2}    255
+    ${result} =         Complete MPU    ${BUCKET}    ${PREFIX}/multipartKey3    ${uploadID}   {ETag=etag1,PartNumber=1},{ETag=etag2,PartNumber=2}    254
                         Should contain          ${result}    InvalidPart
-    ${result} =         Complete MPU    ${BUCKET}    ${PREFIX}/multipartKey3    ${uploadID}   {ETag=${eTag1},PartNumber=1},{ETag=etag2,PartNumber=2}    255
+    ${result} =         Complete MPU    ${BUCKET}    ${PREFIX}/multipartKey3    ${uploadID}   {ETag=${eTag1},PartNumber=1},{ETag=etag2,PartNumber=2}    254
                         Should contain          ${result}    InvalidPart
-    ${result} =         Complete MPU    ${BUCKET}    ${PREFIX}/multipartKey3    ${uploadID}   {ETag=${eTag1},PartNumber=4},{ETag=etag2,PartNumber=2}    255
+    ${result} =         Complete MPU    ${BUCKET}    ${PREFIX}/multipartKey3    ${uploadID}   {ETag=${eTag1},PartNumber=4},{ETag=etag2,PartNumber=2}    254
                         Should contain          ${result}    InvalidPartOrder
 #complete multipart upload(merge with few parts)
     ${result} =         Complete MPU    ${BUCKET}    ${PREFIX}/multipartKey3    ${uploadID}   {ETag=${eTag1},PartNumber=1},{ETag=${eTag3},PartNumber=3}
@@ -215,7 +215,7 @@ Test Multipart Upload Complete Invalid part errors and complete mpu with few par
     ${result} =         Execute AWSS3ApiCli        get-object --bucket ${BUCKET} --key ${PREFIX}/multipartKey3 --part-number 2 /tmp/${PREFIX}-multipartKey3-part2.result
     Compare files       /tmp/part2         /tmp/${PREFIX}-multipartKey3-part2.result
 
-    ${result} =         Execute AWSS3APICli and checkrc    get-object --bucket ${BUCKET} --key ${PREFIX}/multipartKey3 --part-number 3 /tmp/${PREFIX}-multipartKey3-part3.result    255
+    ${result} =         Execute AWSS3APICli and checkrc    get-object --bucket ${BUCKET} --key ${PREFIX}/multipartKey3 --part-number 3 /tmp/${PREFIX}-multipartKey3-part3.result    254
                         Should contain          ${result}    InvalidPart
 
 Test abort Multipart upload
@@ -223,11 +223,11 @@ Test abort Multipart upload
     ${result} =         Abort MPU    ${BUCKET}    ${PREFIX}/multipartKey4    ${uploadID}    0
 
 Test abort Multipart upload with invalid uploadId
-    ${result} =         Abort MPU    ${BUCKET}    ${PREFIX}/multipartKey5    "random"    255
+    ${result} =         Abort MPU    ${BUCKET}    ${PREFIX}/multipartKey5    "random"    254
 
 Upload part with Incorrect uploadID
     ${uploadID} =       Initiate MPU    ${BUCKET}    ${PREFIX}/multipartKey
-    ${result} =         Upload MPU part    ${BUCKET}    ${PREFIX}/multipartKey    "no-such-upload-id"    1    /tmp/10kb    255
+    ${result} =         Upload MPU part    ${BUCKET}    ${PREFIX}/multipartKey    "no-such-upload-id"    1    /tmp/10kb    254
                         Should contain          ${result}    NoSuchUpload
 
 Test list parts
@@ -318,14 +318,14 @@ Test Multipart Upload Put With Copy and range with IfModifiedSince
     ${result} =         Execute AWSS3APICli      head-object --bucket ${BUCKET} --key ${PREFIX}/copyrange/source
     ${lastModified} =   Execute and checkrc      echo '${result}' | jq -r '.LastModified'    0
                         Should contain           ${result}    ${LastModified}
-    ${lmDate} =         Convert Date 	 	 ${lastModified}  date_format=%a, %d %b %Y %H:%M:%S %Z
+    ${lmDate} =         Convert Date 	 	 ${lastModified}  date_format=%Y-%m-%dT%H:%M:%S%z
     ${afterCreate} =    Add Time To Date         ${lmDate}  3 seconds
     Wait Til Date Past  ${afterCreate}
 
-    ${result} =         Execute AWSS3APICli and checkrc     upload-part-copy --bucket ${BUCKET} --key ${PREFIX}/copyrange/destination --upload-id ${uploadID} --part-number 1 --copy-source ${BUCKET}/${PREFIX}/copyrange/source --copy-source-range bytes=0-10485757 --copy-source-if-modified-since '${afterCreate}'    255
+    ${result} =         Execute AWSS3APICli and checkrc     upload-part-copy --bucket ${BUCKET} --key ${PREFIX}/copyrange/destination --upload-id ${uploadID} --part-number 1 --copy-source ${BUCKET}/${PREFIX}/copyrange/source --copy-source-range bytes=0-10485757 --copy-source-if-modified-since '${afterCreate}'    254
                         Should contain           ${result}    PreconditionFailed
 
-    ${result} =         Execute AWSS3APICli and checkrc     upload-part-copy --bucket ${BUCKET} --key ${PREFIX}/copyrange/destination --upload-id ${uploadID} --part-number 2 --copy-source ${BUCKET}/${PREFIX}/copyrange/source --copy-source-range bytes=10485758-10485759 --copy-source-if-unmodified-since '${beforeCreate}'  255
+    ${result} =         Execute AWSS3APICli and checkrc     upload-part-copy --bucket ${BUCKET} --key ${PREFIX}/copyrange/destination --upload-id ${uploadID} --part-number 2 --copy-source ${BUCKET}/${PREFIX}/copyrange/source --copy-source-range bytes=10485758-10485759 --copy-source-if-unmodified-since '${beforeCreate}'  254
                         Should contain           ${result}    PreconditionFailed
 
     ${result} =         Execute AWSS3APICli and checkrc     upload-part-copy --bucket ${BUCKET} --key ${PREFIX}/copyrange/destination --upload-id ${uploadID} --part-number 1 --copy-source ${BUCKET}/${PREFIX}/copyrange/source --copy-source-range bytes=0-10485757 --copy-source-if-modified-since '${beforeCreate}'   0
@@ -481,7 +481,7 @@ Test Multipart Upload Part with wrong Content-MD5 header
     ${uploadID} =               Initiate MPU               ${BUCKET}    ${PREFIX}/mpu/md5test/key2
 
     # Upload part with wrong Content-MD5 header - should fail
-    ${result} =                 Execute AWSS3APICli and checkrc    upload-part --bucket ${BUCKET} --key ${PREFIX}/mpu/md5test/key2 --part-number 1 --body /tmp/mpu_md5testfile2 --upload-id ${uploadID} --content-md5 ${wrong_md5_base64}    255
+    ${result} =                 Execute AWSS3APICli and checkrc    upload-part --bucket ${BUCKET} --key ${PREFIX}/mpu/md5test/key2 --part-number 1 --body /tmp/mpu_md5testfile2 --upload-id ${uploadID} --content-md5 ${wrong_md5_base64}    254
                                 Should contain             ${result}    BadDigest
 
     # Verify no parts were uploaded

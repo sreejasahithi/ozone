@@ -38,7 +38,7 @@ Prepare Many Objects In Bucket
 *** Test Cases ***
 
 List objects with negative max-keys should fail
-    ${result} =    Execute AWSS3APICli and checkrc    list-objects-v2 --bucket ${BUCKET} --max-keys -1    255
+    ${result} =    Execute AWSS3APICli and checkrc    list-objects-v2 --bucket ${BUCKET} --max-keys -1    254
     Should Contain    ${result}    InvalidArgument
 
 List objects with zero max-keys should not fail

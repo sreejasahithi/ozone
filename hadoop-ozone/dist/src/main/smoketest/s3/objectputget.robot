@@ -81,7 +81,7 @@ Get Partial object from s3 with both start and endoffset
                                 Should Be Equal            ${expectedData}            ${actualData}
 
 Get Partial object from s3 with both start and endoffset(start offset and endoffset is greater than file size)
-    ${result} =                 Execute AWSS3APICli and checkrc        get-object --bucket ${BUCKET} --key ${PREFIX}/putobject/key=value/f1 --range bytes=10000-10000 /tmp/testfile2.result   255
+    ${result} =                 Execute AWSS3APICli and checkrc        get-object --bucket ${BUCKET} --key ${PREFIX}/putobject/key=value/f1 --range bytes=10000-10000 /tmp/testfile2.result   254
                                 Should contain             ${result}        InvalidRange
 
 
@@ -154,13 +154,13 @@ Incorrect values for end and start offset
                                 Should Be Equal            ${expectedData}            ${actualData}
 
 Zero byte file
-    ${result} =                 Execute AWSS3APICli and checkrc     get-object --bucket ${BUCKET} --key ${PREFIX}/putobject/key=value/zerobyte --range bytes=0-0 /tmp/testfile2.result   255
+    ${result} =                 Execute AWSS3APICli and checkrc     get-object --bucket ${BUCKET} --key ${PREFIX}/putobject/key=value/zerobyte --range bytes=0-0 /tmp/testfile2.result   254
                                 Should contain              ${result}       InvalidRange
 
-    ${result} =                 Execute AWSS3APICli and checkrc     get-object --bucket ${BUCKET} --key ${PREFIX}/putobject/key=value/zerobyte --range bytes=0-1 /tmp/testfile2.result   255
+    ${result} =                 Execute AWSS3APICli and checkrc     get-object --bucket ${BUCKET} --key ${PREFIX}/putobject/key=value/zerobyte --range bytes=0-1 /tmp/testfile2.result   254
                                 Should contain              ${result}       InvalidRange
 
-    ${result} =                 Execute AWSS3APICli and checkrc     get-object --bucket ${BUCKET} --key ${PREFIX}/putobject/key=value/zerobyte --range bytes=0-10000 /tmp/testfile2.result   255
+    ${result} =                 Execute AWSS3APICli and checkrc     get-object --bucket ${BUCKET} --key ${PREFIX}/putobject/key=value/zerobyte --range bytes=0-10000 /tmp/testfile2.result   254
                                 Should contain              ${result}       InvalidRange
 
 Create file with user defined metadata and tags
@@ -193,18 +193,18 @@ Create file with user defined metadata with gdpr enabled value in request
 Create file with user defined metadata size larger than 2 KB
                                 Execute                    echo "Randomtext" > /tmp/testfile2
     ${custom_metadata_value} =  Generate Random String    3000
-    ${result} =                 Execute AWSS3APICli and checkrc       put-object --bucket ${BUCKET} --key ${PREFIX}/putobject/custom-metadata/key2 --body /tmp/testfile2 --metadata="custom-key1=${custom_metadata_value}"    255
+    ${result} =                 Execute AWSS3APICli and checkrc       put-object --bucket ${BUCKET} --key ${PREFIX}/putobject/custom-metadata/key2 --body /tmp/testfile2 --metadata="custom-key1=${custom_metadata_value}"    254
                                 Should contain                        ${result}   MetadataTooLarge
                                 Should not contain                    ${result}   custom-key1: ${custom_metadata_value}
 
 Create files invalid tags
-    ${result} =                 Execute AWSS3APICli and checkrc       put-object --bucket ${BUCKET} --key ${PREFIX}/putobject/custom-metadata/key2 --body /tmp/testfile2 --tagging="tag-key1=tag-value1&tag-key1=tag-value2"    255
+    ${result} =                 Execute AWSS3APICli and checkrc       put-object --bucket ${BUCKET} --key ${PREFIX}/putobject/custom-metadata/key2 --body /tmp/testfile2 --tagging="tag-key1=tag-value1&tag-key1=tag-value2"    254
                                 Should contain                        ${result}   InvalidTag
     ${long_tag_key} =           Generate Random String    129
-    ${result} =                 Execute AWSS3APICli and checkrc       put-object --bucket ${BUCKET} --key ${PREFIX}/putobject/custom-metadata/key2 --body /tmp/testfile2 --tagging="${long_tag_key}=tag-value1"    255
+    ${result} =                 Execute AWSS3APICli and checkrc       put-object --bucket ${BUCKET} --key ${PREFIX}/putobject/custom-metadata/key2 --body /tmp/testfile2 --tagging="${long_tag_key}=tag-value1"    254
                                 Should contain                        ${result}   InvalidTag
     ${long_tag_value} =         Generate Random String    257
-    ${result} =                 Execute AWSS3APICli and checkrc       put-object --bucket ${BUCKET} --key ${PREFIX}/putobject/custom-metadata/key2 --body /tmp/testfile2 --tagging="tag-key1=${long_tag_value}"    255
+    ${result} =                 Execute AWSS3APICli and checkrc       put-object --bucket ${BUCKET} --key ${PREFIX}/putobject/custom-metadata/key2 --body /tmp/testfile2 --tagging="tag-key1=${long_tag_value}"    254
                                 Should contain                        ${result}   InvalidTag
 
 Create files with too many tags
@@ -215,7 +215,7 @@ Create files with too many tags
     END
 
     ${tags_over_limit} =        Catenate    SEPARATOR=&    @{tags_list}
-    ${result} =                 Execute AWSS3APICli and checkrc       put-object --bucket ${BUCKET} --key ${PREFIX}/putobject/custom-metadata/key2 --body /tmp/testfile2 --tagging="${tags_over_limit}"    255
+    ${result} =                 Execute AWSS3APICli and checkrc       put-object --bucket ${BUCKET} --key ${PREFIX}/putobject/custom-metadata/key2 --body /tmp/testfile2 --tagging="${tags_over_limit}"    254
                                 Should contain                        ${result}   InvalidTag
 
 Create small file and expect ETag (MD5) in a reponse header
@@ -283,7 +283,7 @@ Create&Download big file by multipart upload and get file via part numbers
 
                                 Should Be Equal As Integers        10000000    ${${part_1_size} + ${part_2_size}}
 
-    ${get_part_3_response}      Execute AWSS3APICli and checkrc    get-object --bucket ${BUCKET} --key big_file /tmp/big_file_3 --part-number 3    255
+    ${get_part_3_response}      Execute AWSS3APICli and checkrc    get-object --bucket ${BUCKET} --key big_file /tmp/big_file_3 --part-number 3    254
                                 Should contain                     ${get_part_3_response}    InvalidPart
                                 # clean up
                                 Execute AWSS3Cli                   rm s3://${BUCKET}/big_file
@@ -295,7 +295,7 @@ Create&Download big file by multipart upload and get file via part numbers
 Create&Download big file by multipart upload and get file not existed part number
                                 Execute                    head -c 10000000 </dev/urandom > /tmp/big_file
     ${result}                   Execute AWSS3CliDebug      cp /tmp/big_file s3://${BUCKET}/
-    ${get_part_99_response}     Execute AWSS3APICli and checkrc    get-object --bucket ${BUCKET} --key big_file /tmp/big_file_1 --part-number 99    255
+    ${get_part_99_response}     Execute AWSS3APICli and checkrc    get-object --bucket ${BUCKET} --key big_file /tmp/big_file_1 --part-number 99    254
                                 Should contain             ${get_part_99_response}    InvalidPart
                                 # clean up
                                 Execute AWSS3Cli           rm s3://${BUCKET}/big_file
@@ -331,10 +331,10 @@ Put object with Content-MD5 header
 Put object with wrong Content-MD5 header
                                 Execute                    echo "bar" > /tmp/md5testfile2
     ${wrong_md5_base64} =       Execute                    echo -n "wrong" | openssl dgst -md5 -binary | base64
-    ${result} =                 Execute AWSS3APICli and checkrc    put-object --bucket ${BUCKET} --key ${PREFIX}/putobject/md5test/key2 --body /tmp/md5testfile2 --content-md5 ${wrong_md5_base64}    255
+    ${result} =                 Execute AWSS3APICli and checkrc    put-object --bucket ${BUCKET} --key ${PREFIX}/putobject/md5test/key2 --body /tmp/md5testfile2 --content-md5 ${wrong_md5_base64}    254
                                 Should contain             ${result}    BadDigest
     # Verify the object was not uploaded
-    ${result} =                 Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET} --key ${PREFIX}/putobject/md5test/key2    255
+    ${result} =                 Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET} --key ${PREFIX}/putobject/md5test/key2    254
                                 Should contain             ${result}    404
 
 
@@ -345,9 +345,9 @@ Put object with server-side encryption
         ${result} =             Execute AWSS3APICli        put-object --bucket ${BUCKET} --key ${PREFIX}/putobject/sse/key1 --body /tmp/ssetestfile --server-side-encryption AES256
                                 Should contain             ${result}    "ServerSideEncryption": "AES256"
     ELSE
-        ${result} =             Execute AWSS3APICli and checkrc    put-object --bucket ${BUCKET} --key ${PREFIX}/putobject/sse/key1 --body /tmp/ssetestfile --server-side-encryption AES256    255
+        ${result} =             Execute AWSS3APICli and checkrc    put-object --bucket ${BUCKET} --key ${PREFIX}/putobject/sse/key1 --body /tmp/ssetestfile --server-side-encryption AES256    254
                                 Should contain             ${result}    NotImplemented
-        ${result} =             Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET} --key ${PREFIX}/putobject/sse/key1    255
+        ${result} =             Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET} --key ${PREFIX}/putobject/sse/key1    254
                                 Should contain             ${result}    404
     END
 
@@ -380,9 +380,9 @@ Get and head object report server-side encryption
 Put object with customer-provided encryption key
     [tags]    aws-skip
                                 Execute                    echo "ssec" > /tmp/ssectestfile
-    ${result} =                 Execute AWSS3APICli and checkrc    put-object --bucket ${BUCKET} --key ${PREFIX}/putobject/ssec/key1 --body /tmp/ssectestfile --sse-customer-algorithm AES256 --sse-customer-key 0123456789abcdef0123456789abcdef    255
+    ${result} =                 Execute AWSS3APICli and checkrc    put-object --bucket ${BUCKET} --key ${PREFIX}/putobject/ssec/key1 --body /tmp/ssectestfile --sse-customer-algorithm AES256 --sse-customer-key 0123456789abcdef0123456789abcdef    254
                                 Should contain             ${result}    NotImplemented
-    ${result} =                 Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET} --key ${PREFIX}/putobject/ssec/key1    255
+    ${result} =                 Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET} --key ${PREFIX}/putobject/ssec/key1    254
                                 Should contain             ${result}    404
 
 Get directory in FSO bucket reports directory content type

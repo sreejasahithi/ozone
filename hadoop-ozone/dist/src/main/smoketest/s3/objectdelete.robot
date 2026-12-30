@@ -67,7 +67,7 @@ Delete file with s3api, file doesn't exist, prefix of a real file
 
 
 Delete file with s3api, bucket doesn't exist
-    ${result} =         Execute AWSS3APICli and checkrc   delete-object --bucket ${BUCKET}-nosuchbucket --key f1      255
+    ${result} =         Execute AWSS3APICli and checkrc   delete-object --bucket ${BUCKET}-nosuchbucket --key f1      254
                         Should contain                    ${result}         NoSuchBucket
 
 Check Bucket Ownership Verification

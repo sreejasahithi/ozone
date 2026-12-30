@@ -53,7 +53,7 @@ Delete bucket lifecycle configuration
     ${result} =         Execute AWSS3APICli     put-bucket-lifecycle-configuration --bucket ${bucket} --lifecycle-configuration '${lifecycle_json}'
     ${result} =         Execute AWSS3APICli     delete-bucket-lifecycle --bucket ${bucket}
                         Should Be Empty         ${result}
-    ${result} =         Execute AWSS3APICli and checkrc     get-bucket-lifecycle-configuration --bucket ${bucket}    255
+    ${result} =         Execute AWSS3APICli and checkrc     get-bucket-lifecycle-configuration --bucket ${bucket}    254
                         Should contain          ${result}           NoSuchLifecycleConfiguration
 
 Delete bucket lifecycle configuration when none exists

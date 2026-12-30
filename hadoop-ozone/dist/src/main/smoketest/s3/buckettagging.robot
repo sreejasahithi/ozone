@@ -36,7 +36,7 @@ Setup bucket tagging tests
 *** Test Cases ***
 
 Get bucket tagging without tags
-    ${result} =     Execute AWSS3APICli and checkrc    get-bucket-tagging --bucket ${BUCKET}    255
+    ${result} =     Execute AWSS3APICli and checkrc    get-bucket-tagging --bucket ${BUCKET}    254
                     Should contain                     ${result}                      NoSuchTagSet
 
 Put bucket tagging
@@ -58,18 +58,18 @@ Get bucket tagging after overwrite
                     Should Be Equal                    ${tagCount}                      2
 
 Put bucket tagging on nonexistent bucket
-    ${result} =     Execute AWSS3APICli and checkrc    put-bucket-tagging --bucket ${PREFIX}-missing-bucket-tagging --tagging '{"TagSet": [{ "Key": "tag-key1", "Value": "tag-value1" }]}'    255
+    ${result} =     Execute AWSS3APICli and checkrc    put-bucket-tagging --bucket ${PREFIX}-missing-bucket-tagging --tagging '{"TagSet": [{ "Key": "tag-key1", "Value": "tag-value1" }]}'    254
                     Should contain                     ${result}                        NoSuchBucket
 
 Delete bucket tagging
                     Execute AWSS3ApiCli    delete-bucket-tagging --bucket ${BUCKET}
 
 Get bucket tagging after delete returns NoSuchTagSet
-    ${result} =     Execute AWSS3APICli and checkrc    get-bucket-tagging --bucket ${BUCKET}    255
+    ${result} =     Execute AWSS3APICli and checkrc    get-bucket-tagging --bucket ${BUCKET}    254
                     Should contain                     ${result}                         NoSuchTagSet
 
 Get bucket tagging on link bucket without tags
-    ${result} =     Execute AWSS3APICli and checkrc    get-bucket-tagging --bucket ${LINK_BUCKET}    255
+    ${result} =     Execute AWSS3APICli and checkrc    get-bucket-tagging --bucket ${LINK_BUCKET}    254
                     Should contain                     ${result}                      NoSuchTagSet
 
 Put bucket tagging on link bucket
@@ -85,5 +85,5 @@ Delete bucket tagging on link bucket
                     Execute AWSS3ApiCli                delete-bucket-tagging --bucket ${LINK_BUCKET}
 
 Get bucket tagging on link bucket after delete
-    ${result} =     Execute AWSS3APICli and checkrc    get-bucket-tagging --bucket ${LINK_BUCKET}    255
+    ${result} =     Execute AWSS3APICli and checkrc    get-bucket-tagging --bucket ${LINK_BUCKET}    254
                     Should contain                     ${result}                         NoSuchTagSet

@@ -38,21 +38,21 @@ Head existing object
     ${result} =         Execute AWSS3APICli and checkrc    delete-object --bucket ${BUCKET} --key ${PREFIX}/headobject/key=value/f1   0
 
 Head object in non existing bucket
-    ${result} =         Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET}-non-existent --key ${PREFIX}/headobject/key=value/f1   255
+    ${result} =         Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET}-non-existent --key ${PREFIX}/headobject/key=value/f1   254
                         Should contain          ${result}    404
                         Should contain          ${result}    Not Found
 
 Head object where path is a directory
     Pass Execution If   '${BUCKET_LAYOUT}' == 'FILE_SYSTEM_OPTIMIZED'    does not apply to FSO buckets
     ${result} =         Execute AWSS3APICli and checkrc    put-object --bucket ${BUCKET} --key ${PREFIX}/headobject/keyvalue/f1 --body /tmp/testfile   0
-    ${result} =         Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET} --key ${PREFIX}/headobject/keyvalue/   255
+    ${result} =         Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET} --key ${PREFIX}/headobject/keyvalue/   254
                         Should contain          ${result}    404
                         Should contain          ${result}    Not Found
 
 Head directory objects
     Pass Execution If   '${BUCKET_LAYOUT}' == 'FILE_SYSTEM_OPTIMIZED'    does not apply to FSO buckets
     ${result} =         Execute AWSS3APICli and checkrc    put-object --bucket ${BUCKET} --key ${PREFIX}/mydir/ --body /tmp/testfile   0
-    ${result} =         Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET} --key ${PREFIX}/mydir   255
+    ${result} =         Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET} --key ${PREFIX}/mydir   254
                         Should contain          ${result}    404
                         Should contain          ${result}    Not Found
     ${result} =         Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET} --key ${PREFIX}/mydir/   0
@@ -68,7 +68,7 @@ Head directory in FSO bucket reports directory content type
     ${result} =         Execute AWSS3APICli and checkrc    delete-object --bucket ${BUCKET} --key ${PREFIX}/headobject/fsodir/f1   0
 
 Head non existing key
-    ${result} =         Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET} --key ${PREFIX}/non-existent   255
+    ${result} =         Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET} --key ${PREFIX}/non-existent   254
                         Should contain          ${result}    404
                         Should contain          ${result}    Not Found
 
@@ -76,7 +76,7 @@ Check Bucket Ownership Verification
     Execute                                                  echo "Randomtext" > /tmp/testfile
     ${result} =  Execute AWSS3APICli and checkrc             put-object --bucket ${BUCKET} --key ${PREFIX}/bucketownercondition/key=value/f1 --body /tmp/testfile   0
 
-    ${result} =  Execute AWSS3APICli and checkrc             head-object --bucket ${BUCKET} --key ${PREFIX}/bucketownercondition/key=value/f1 --expected-bucket-owner wrong-owner  255
+    ${result} =  Execute AWSS3APICli and checkrc             head-object --bucket ${BUCKET} --key ${PREFIX}/bucketownercondition/key=value/f1 --expected-bucket-owner wrong-owner  254
                  Should contain                              ${result}  403
 
     ${correct_owner} =    Get bucket owner                   ${BUCKET}
@@ -93,11 +93,11 @@ Head object with range
     ${result} =         Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET} --key ${PREFIX}/headobject/range --range bytes=-   0
                         Should contain          ${result}    "ContentLength": 10
                         Should not contain      ${result}    ContentRange
-    ${result} =         Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET} --key ${PREFIX}/headobject/range --range bytes=10-   255
+    ${result} =         Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET} --key ${PREFIX}/headobject/range --range bytes=10-   254
                         Should contain          ${result}    416
-    ${result} =         Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET} --key ${PREFIX}/headobject/range --range bytes=-0   255
+    ${result} =         Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET} --key ${PREFIX}/headobject/range --range bytes=-0   254
                         Should contain          ${result}    416
-    ${result} =         Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET} --key ${PREFIX}/headobject/range-empty --range bytes=-5   255
+    ${result} =         Execute AWSS3APICli and checkrc    head-object --bucket ${BUCKET} --key ${PREFIX}/headobject/range-empty --range bytes=-5   254
                         Should contain          ${result}    416
 
     ${result} =         Execute AWSS3APICli and checkrc    delete-object --bucket ${BUCKET} --key ${PREFIX}/headobject/range   0
